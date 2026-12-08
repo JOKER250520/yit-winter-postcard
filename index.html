@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#182430" />
+  <title>Snowfall at YIT · 烟台理工学院冬日立体书</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23182430'/%3E%3Cpath d='M7 23V9h18v14M7 13h18M11 23v-6m10 6v-6' stroke='%23e5d6ad' fill='none'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-DvypsBHK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B8ZvfVuo.css">
+</head>
+<body>
+  <main id="postcard">
+    <div class="paper-grain"></div>
+    <div id="scene"><canvas id="gl" aria-label="烟台理工学院冬季校门三维立体书"></canvas></div>
+    <header class="masthead">
+      <div class="issue"><span class="brand-mark">JOKER25</span><span>YIT · WINTER SERIES</span><span>NO. 01 / 2026</span></div>
+      <div class="postmark" aria-hidden="true"><span>YANTAI</span><span>37.46° N</span><span>121.45° E</span></div>
+    </header>
+    <section class="editorial">
+      <p class="eyebrow">A LITTLE WINTER</p>
+      <h1>Snowfall<br><em>at YIT</em></h1>
+      <p class="cn-title">雪落 · 烟台理工学院</p>
+      <p class="intro">Beyond the gate,<br>an open square<br>holds the quiet snow.</p>
+      <div class="rule"></div>
+      <div class="controls" aria-label="场景与明信片定制">
+        <div class="console-brand"><span>JOKER25</span></div>
+        <button id="modeBtn" type="button"><span class="dot"></span><span id="modeLabel">雪夜</span></button>
+        <label><span>降雪</span><input id="snowRange" type="range" min="0" max="1" step="0.01" value="0.82"></label>
+        <button id="orbitBtn" class="icon-btn" type="button" aria-pressed="true"><span>自动环绕</span><span class="switch on"></span></button>
+        <button id="resetBtn" class="reset" type="button">复位视角 ↗</button>
+        <div class="customize">
+          <input id="photoInput" type="file" accept="image/*" hidden>
+          <button id="photoBtn" class="custom-btn" type="button">上传照片 <span>＋</span></button>
+          <label class="blessing-field"><span>祝福语</span><input id="blessingInput" type="text" maxlength="40" value="雪落之后，见字如面。" placeholder="写下你的祝福语"></label>
+        </div>
+      </div>
+    </section>
+    <footer class="caption"><span>YANTAI INSTITUTE OF TECHNOLOGY</span><span>DRAG TO EXPLORE · SCROLL TO ZOOM</span></footer>
+    <div class="corner-note">A POSTCARD FROM YIT<br>冬藏万物，门启新程</div>
+    <button class="flip-btn" id="flipBtn" type="button" aria-label="打开立体书" aria-pressed="false">打开立体书 <span>↗</span></button>
+    <div id="loader"><span class="loader-line"></span><span>正在装订一本冬日立体书…</span></div>
+  </main>
+</body>
+</html>
