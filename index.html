@@ -1,1 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#182430" />
+  <title>Snowfall at YIT · 烟台理工学院冬日立体书</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23182430'/%3E%3Cpath d='M7 23V9h18v14M7 13h18M11 23v-6m10 6v-6' stroke='%23e5d6ad' fill='none'/%3E%3C/svg%3E" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://fastly.jsdelivr.net/npm/three@0.186.1/build/three.module.js"
+    }
+  }
+  </script>
+  <style>
+@import url('https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap');
 
+:root{color-scheme:dark;--ink:#f2f1eb;--muted:#a7b0b7;--line:rgba(232,239,242,.18);--paper:#182430;--accent:#e5d6ad}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;font-family:'Noto Sans SC',system-ui,sans-serif}button,input{font:inherit}
+#postcard{position:relative;width:100%;height:100%;min-height:560px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 66% 40%,#3a4b5d 0%,#223240 45%,#14202b 100%)}
+#scene{position:absolute;inset:0;z-index:1}#gl{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#gl:active{cursor:grabbing}
+.paper-grain{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:.1;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E")}
+#postcard:after{content:'';position:absolute;inset:14px;border:1px solid rgba(255,255,255,.14);z-index:9;pointer-events:none}
+.masthead{position:absolute;z-index:5;left:38px;right:38px;top:30px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.issue{display:flex;gap:28px;font-size:9px;letter-spacing:.24em;color:#d7dfe4}.brand-mark{font-weight:500;color:#e5d6ad;letter-spacing:.18em;padding-right:18px;border-right:1px solid rgba(229,214,173,.28)}.postmark{width:82px;height:82px;border:1px solid rgba(230,235,236,.28);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transform:rotate(8deg);font-family:Georgia,serif;font-size:8px;letter-spacing:.18em;color:rgba(236,240,241,.62)}.postmark span:first-child{font-size:12px;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:4px;margin-bottom:2px}
+.editorial{position:absolute;z-index:5;left:4.2vw;top:13.5%;width:250px;pointer-events:none}.eyebrow{font-size:8px;letter-spacing:.35em;color:#c9d1d7;margin:0 0 22px}h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(42px,4.1vw,70px);line-height:.94;letter-spacing:-.04em;margin:0;color:var(--ink);text-shadow:0 2px 30px rgba(0,0,0,.16)}h1 em{font-weight:400;color:#e4e8e8}.cn-title{font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:.26em;color:#c7d0d5;margin:24px 0 0}.intro{font-family:Georgia,serif;font-size:12px;line-height:1.65;color:#aeb9c2;margin:30px 0 18px}.rule{height:1px;width:176px;background:var(--line);margin:18px 0}
+.controls{pointer-events:auto;margin-top:22px;width:182px}.console-brand{display:flex;align-items:center;width:100%;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:8px;letter-spacing:.18em;color:#d8caa9}.controls button{color:#cbd3d8;background:transparent;border:0;cursor:pointer}.controls #modeBtn{display:flex;align-items:center;gap:9px;padding:0 0 12px;font-size:10px;letter-spacing:.15em}.dot{width:7px;height:7px;border-radius:50%;background:#d7c18f;box-shadow:0 0 12px #d7c18f}.controls>label{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px;font-size:9px;color:#9eabb5;letter-spacing:.12em;margin:4px 0 14px}.controls input[type=range]{width:100%;height:2px;accent-color:#e3d7ba;cursor:pointer}.icon-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 0 12px;font-size:9px;letter-spacing:.12em}.switch{width:24px;height:12px;border:1px solid rgba(255,255,255,.28);border-radius:10px;position:relative}.switch:after{content:'';position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#aeb9c1;transition:.25s}.switch.on:after{left:14px;background:#eee5ce}.reset{font-size:9px;letter-spacing:.13em;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.25)!important}.controls button:hover{color:#fff}.controls button:focus-visible,.controls input:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.customize{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}.custom-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 0;font-size:9px;letter-spacing:.12em}.custom-btn span{color:#d8caa9}.blessing-field{display:block;margin-top:10px}.blessing-field>span{display:block;margin-bottom:5px;font-size:8px;letter-spacing:.12em;color:#82919d}.blessing-field input{width:100%;padding:5px 0;border:0;border-bottom:1px solid rgba(255,255,255,.22);border-radius:0;background:transparent;color:#cbd3d8;font-size:10px;outline:none}.blessing-field input::placeholder{color:#6f7f89}
+.caption{position:absolute;z-index:5;left:4.2vw;right:4.2vw;bottom:30px;display:flex;justify-content:space-between;pointer-events:none;font-size:8px;letter-spacing:.2em;color:#9eabb5}.corner-note{position:absolute;z-index:5;right:4.2vw;bottom:54px;text-align:right;font-family:'Noto Serif SC',serif;font-size:8px;line-height:1.8;letter-spacing:.13em;color:#aab5bd;pointer-events:none}.flip-btn{position:absolute;z-index:6;right:4.2vw;bottom:105px;display:flex;align-items:center;gap:22px;padding:9px 0;color:#cbd3d8;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.26);font-size:9px;letter-spacing:.15em;cursor:pointer}.flip-btn span{font-size:13px}.flip-btn:hover{color:#fff}.flip-btn:focus-visible{outline:1px solid currentColor;outline-offset:5px}
+#postcard.day{background:radial-gradient(ellipse at 66% 40%,#eef2f2 0%,#d5dfe3 58%,#b9c8d0 100%);color:#1d2b35}#postcard.day h1,#postcard.day h1 em{color:#24343e;text-shadow:none}#postcard.day .cn-title,#postcard.day .intro,#postcard.day .issue,#postcard.day .caption,#postcard.day .corner-note{color:#485c69}#postcard.day .eyebrow{color:#425763}#postcard.day .controls label,#postcard.day .icon-btn,#postcard.day .controls button,#postcard.day .blessing-field input{color:#566a76}#postcard.day .postmark{color:#526671;border-color:rgba(34,53,65,.3)}#postcard.day .controls button:hover{color:#152630}#postcard.day .flip-btn{color:#526671;border-color:rgba(34,53,65,.28)}#postcard.day:after{border-color:rgba(255,255,255,.48)}
+#loader{position:absolute;inset:0;z-index:20;background:#182430;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:'Noto Serif SC',serif;font-size:12px;letter-spacing:.2em;color:#cbd4d9;transition:opacity .8s,visibility .8s}#loader.done{opacity:0;visibility:hidden}.loader-line{width:150px;height:1px;background:linear-gradient(90deg,transparent,#e6dcc3,transparent);animation:pulse 1.2s infinite}@keyframes pulse{50%{transform:scaleX(.35);opacity:.4}}
+@media(min-width:1600px){.editorial{left:5vw;top:14%;width:290px}.controls,.rule{width:205px}}
+@media(max-width:900px){#scene{inset:72px 0 236px}#postcard{min-height:650px}.masthead{left:24px;right:24px;top:24px}.postmark{width:64px;height:64px;font-size:6px}.postmark span:first-child{font-size:9px}.issue{gap:12px;font-size:7px}.brand-mark{padding-right:8px}.editorial{left:26px;top:98px;width:180px}.eyebrow{margin-bottom:12px}h1{font-size:38px}.cn-title{font-size:10px;margin-top:14px}.intro,.rule{display:none}.controls{position:fixed;left:22px;right:22px;bottom:62px;width:auto;display:grid;grid-template-columns:1fr 1.3fr;gap:8px 18px;margin:0;padding:12px 16px;background:rgba(14,24,33,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:3px}.console-brand{grid-column:1/-1;margin:0;padding-bottom:6px}.controls #modeBtn{padding:0}.controls>label{margin:0}.icon-btn{padding:0}.reset{justify-self:end}.customize{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:14px;margin:1px 0 0;padding-top:7px}.custom-btn{padding:4px 0}.blessing-field{margin:0}.blessing-field>span{display:none}.blessing-field input{padding:4px 0;font-size:9px}.flip-btn{right:25px;bottom:228px}.caption{left:25px;right:25px;bottom:25px;font-size:6px}.caption span:last-child{display:none}.corner-note{display:none}#postcard:after{inset:9px}}
+@media(max-height:760px) and (min-width:901px){.editorial{top:10%}h1{font-size:44px}.intro{display:none}.rule{margin:12px 0}.controls{margin-top:14px}.corner-note{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+  <main id="postcard">
+    <div class="paper-grain"></div>
+    <div id="scene"><canvas id="gl" aria-label="烟台理工学院冬季校门三维立体书"></canvas></div>
+    <header class="masthead">
+      <div class="issue"><span class="brand-mark">JOKER25</span><span>YIT · WINTER SERIES</span><span>NO. 01 / 2026</span></div>
+      <div class="postmark" aria-hidden="true"><span>YANTAI</span><span>37.46° N</span><span>121.45° E</span></div>
+    </header>
+    <section class="editorial">
+      <p class="eyebrow">A LITTLE WINTER</p>
+      <h1>Snowfall<br><em>at YIT</em></h1>
+      <p class="cn-title">雪落 · 烟台理工学院</p>
+      <p class="intro">Beyond the gate,<br>an open square<br>holds the quiet snow.</p>
+      <div class="rule"></div>
+      <div class="controls" aria-label="场景与明信片定制">
+        <div class="console-brand"><span>JOKER25</span></div>
+        <button id="modeBtn" type="button"><span class="dot"></span><span id="modeLabel">雪夜</span></button>
+        <label><span>降雪</span><input id="snowRange" type="range" min="0" max="1" step="0.01" value="0.82"></label>
+        <button id="orbitBtn" class="icon-btn" type="button" aria-pressed="true"><span>自动环绕</span><span class="switch on"></span></button>
+        <button id="resetBtn" class="reset" type="button">复位视角 ↗</button>
+        <div class="customize">
+          <input id="photoInput" type="file" accept="image/*" hidden>
+          <button id="photoBtn" class="custom-btn" type="button">上传照片 <span>＋</span></button>
+          <label class="blessing-field"><span>祝福语</span><input id="blessingInput" type="text" maxlength="40" value="雪落之后，见字如面。" placeholder="写下你的祝福语"></label>
+        </div>
+      </div>
+    </section>
+    <footer class="caption"><span>YANTAI INSTITUTE OF TECHNOLOGY</span><span>DRAG TO EXPLORE · SCROLL TO ZOOM</span></footer>
+    <div class="corner-note">A POSTCARD FROM YIT<br>冬藏万物，门启新程</div>
+    <button class="flip-btn" id="flipBtn" type="button" aria-label="打开立体书" aria-pressed="false">打开立体书 <span>↗</span></button>
+    <div id="loader"><span class="loader-line"></span><span>正在装订一本冬日立体书…</span></div>
+  </main>
+  <script type="module">
+
+function makeLayer(scene, { count, size, opacity, speed, near = false }) {
+  const positions = new Float32Array(count * 3); const seeds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - .5) * (near ? 64 : 100);
+    positions[i * 3 + 1] = Math.random() * (near ? 30 : 48) - 4;
+    positions[i * 3 + 2] = (Math.random() - .5) * (near ? 45 : 80);
+    seeds[i] = Math.random();
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 1));
+  const uniforms = {
+    uTime: { value: 0 }, uAmount: { value: .82 }, uSize: { value: size },
+    uOpacity: { value: opacity }, uSpeed: { value: speed }, uDpr: { value: 1 },
+    uHeight: { value: near ? 30 : 48 }, uWind: { value: .45 }
+  };
+  const material = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.NormalBlending,
+    vertexShader: `
+      uniform float uTime,uSize,uSpeed,uDpr,uHeight,uWind;
+      attribute float seed; varying float vAlpha; varying float vSeed;
+      void main(){
+        vec3 p=position;
+        float fall=uTime*uSpeed*(.55+seed*.9);
+        p.y=mod(position.y-fall+200.0,uHeight)-4.0;
+        p.x+=sin(uTime*.34+seed*31.4)*(.35+seed*.8)+sin(uTime*.12)*uWind*(.4+seed);
+        p.z+=cos(uTime*.22+seed*17.2)*.32;
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_Position=projectionMatrix*mv;
+        float d=max(1.0,-mv.z);
+        gl_PointSize=clamp(uSize*uDpr*(.45+seed)*(42.0/d),.65,18.0);
+        vAlpha=(.38+.62*seed)*(1.0-smoothstep(12.0,120.0,d));
+        vSeed=seed;
+      }`,
+    fragmentShader: `
+      uniform float uAmount,uOpacity; varying float vAlpha; varying float vSeed;
+      void main(){
+        vec2 q=gl_PointCoord-.5; float d=length(q);
+        float flake=smoothstep(.5,.12,d);
+        float a=flake*vAlpha*uAmount*uOpacity*step(vSeed,uAmount+.12);
+        if(a<.015)discard;
+        gl_FragColor=vec4(vec3(.93,.97,1.0),a);
+      }`
+  });
+  const points = new THREE.Points(geometry, material); points.frustumCulled = false; points.renderOrder = 20; scene.add(points);
+  return { points, uniforms, count };
+}
+
+function createSnow(scene, mobile) {
+  const far = makeLayer(scene, { count: mobile ? 5200 : 12000, size: mobile ? 3.6 : 3.3, opacity: .86, speed: 1.15 });
+  const near = makeLayer(scene, { count: mobile ? 180 : 520, size: mobile ? 7 : 8, opacity: .28, speed: .78, near: true });
+  return {
+    far, near,
+    update(t, amount, dpr) {
+      for (const layer of [far, near]) { layer.uniforms.uTime.value = t; layer.uniforms.uAmount.value = amount; layer.uniforms.uDpr.value = dpr; }
+    }
+  };
+}
+
+
+
+const mat = (color, roughness = .65, metalness = .02, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+const box = (parent, size, position, material, name = '') => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+  mesh.position.set(...position); mesh.name = name; parent.add(mesh); return mesh;
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function makeNameTexture() {
+  const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 256;
+  const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '500 142px KaiTi, STKaiti, "Noto Serif SC", serif';
+  ctx.shadowColor = 'rgba(20,20,18,.28)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 4;
+  ctx.fillStyle = '#3f403b'; ctx.fillText('烟 台 理 工 学 院', 1024, 130);
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8; return texture;
+}
+
+function addSnowCap(parent, w, d, x, y, z, snowMat) {
+  const cap = box(parent, [w, .10, d], [x, y, z], snowMat);
+  cap.castShadow = false; return cap;
+}
+
+function makeOrdinaryTeachingBuilding(materials) {
+  const g = new THREE.Group(); const { wall, trim, glass, darkGlass, snow, metal } = materials;
+  g.name = 'teaching-left'; g.position.set(-16.4, 0, -6.6); g.rotation.y = 0;
+  const body = box(g, [9, 8.4, 9.8], [0, 4.35, 0], wall, 'ordinary-teaching-block');
+  body.castShadow = body.receiveShadow = true;
+  const winMat = glass.clone(); winMat.color.set(0x40545e); winMat.roughness = .34;
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+    box(g, [1.18, 1.18, .075], [-3.4 + col * 1.7, 1.35 + row * 1.75, 4.94], winMat);
+    box(g, [.045, 1.2, .09], [-3.4 + col * 1.7, 1.35 + row * 1.75, 4.99], metal);
+  }
+  for (const side of [-1, 1]) for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+    box(g, [.075, 1.15, 1.05], [side * 4.54, 1.35 + row * 1.75, -3.7 + col * 1.82], winMat);
+  }
+  box(g, [1.5, 2.05, .09], [0, 1.2, 5.0], darkGlass);
+  box(g, [9.18, .24, 9.96], [0, 8.65, 0], trim);
+  addSnowCap(g, 9.12, 9.9, 0, 8.82, 0, snow);
+  for (const x of [-4.42, 4.42]) box(g, [.14, .55, 9.8], [x, 8.9, 0], trim);
+  return { group: g, windowMaterial: winMat };
+}
+
+function makeTeachingBuilding(side, materials) {
+  const g = new THREE.Group(); const { wall, trim, glass, darkGlass, snow, metal } = materials;
+  g.name = side < 0 ? 'teaching-left' : 'teaching-right';
+  g.position.set(side * 14.9, 0, -7.2); g.scale.x = -side; g.rotation.y = 0;
+  const stairMat = mat(0x795b55, .88); const railMat = mat(0x343b3e, .42, .55);
+  // 长翼教学楼：白色实体墙框住横向深灰窗带，底层为通高玻璃。
+  const wing = box(g, [7.8, 9.4, 6.8], [-1.8, 4.82, 0], wall, 'classroom-wing');
+  wing.castShadow = wing.receiveShadow = true;
+  box(g, [.48, 9.7, 7.05], [-5.66, 4.96, 0], trim);
+  box(g, [.34, 9.7, 7.05], [2.03, 4.96, 0], trim);
+  const winMat = glass.clone(); winMat.color.set(0x35434a); winMat.roughness = .3;
+  const frontZ = 3.435;
+  // 底层四组高通长玻璃窗。
+  for (const x of [-4.65, -2.75, -.85, 1.05]) {
+    box(g, [1.48, 1.9, .07], [x, 1.25, frontZ], winMat);
+    box(g, [.055, 1.94, .085], [x, 1.25, frontZ + .02], trim);
+  }
+  // 上三层横向深灰窗带，保留白墙“框”的厚度。
+  for (let row = 0; row < 3; row++) {
+    const y = 3.25 + row * 2.08;
+    box(g, [6.75, 1.55, .065], [-1.8, y, frontZ], darkGlass);
+    for (let col = 0; col < 4; col++) {
+      const x = -4.3 + col * 1.67;
+      box(g, [1.38, 1.24, .085], [x, y, frontZ + .045], winMat);
+      box(g, [.045, 1.25, .10], [x, y, frontZ + .07], metal);
+    }
+    box(g, [6.9, .13, .13], [-1.8, y - .83, frontZ + .04], trim);
+  }
+  // 概念图中明显的中央竖向深色窗带，连接高楼梯塔与长翼楼。
+  box(g, [1.52, 6.65, .14], [1.02, 5.35, frontZ + .12], darkGlass, 'vertical-window-bay');
+  for (const y of [3.25, 5.33, 7.41]) {
+    box(g, [1.20, 1.55, .16], [1.02, y, frontZ + .20], winMat);
+    box(g, [.055, 1.58, .18], [1.02, y, frontZ + .23], metal);
+  }
+  box(g, [1.5, 1.9, .12], [1.02, 1.25, frontZ + .12], winMat);
+  // 端部白墙竖缝窗和侧立面的成排窄窗。
+  for (const y of [3.25, 5.33, 7.41]) {
+    box(g, [.38, 1.42, .075], [-5.67, y, frontZ + .05], darkGlass);
+    for (const z of [-2.25, -.75, .75, 2.25]) box(g, [.07, 1.18, .88], [2.22, y, z], winMat);
+  }
+  box(g, [7.95, .24, 6.98], [-1.8, 9.64, 0], trim);
+  addSnowCap(g, 7.9, 6.95, -1.8, 9.81, 0, snow);
+  // 屋顶露台白色栏杆，位于高楼梯塔后方。
+  for (const x of [-5.35, -4.05, -2.75, -1.45, -.15, 1.15]) box(g, [.075, .95, .075], [x, 10.12, 3.2], trim);
+  box(g, [6.6, .08, .08], [-2.1, 10.58, 3.2], trim);
+  box(g, [6.6, .065, .065], [-2.1, 10.14, 3.2], trim);
+  // 外侧高大楼梯塔：整面白墙、窄竖窗和顶部挑出的体块。
+  const tower = box(g, [3.2, 11.05, 6.9], [4.08, 5.65, 0], wall, 'stair-tower');
+  tower.castShadow = tower.receiveShadow = true;
+  box(g, [3.32, .20, 7.02], [4.08, 11.23, 0], trim);
+  addSnowCap(g, 3.28, 6.98, 4.08, 11.38, 0, snow);
+  box(g, [.48, 2.25, .08], [4.1, 8.8, 3.49], darkGlass);
+  box(g, [.82, .16, .11], [4.1, 7.61, 3.5], trim);
+  // 大挑檐和圆柱柱廊，是照片中最重要的入口特征。
+  box(g, [6.5, .34, 2.25], [2.05, 3.18, 4.18], trim, 'entrance-canopy');
+  addSnowCap(g, 6.48, 2.2, 2.05, 3.40, 4.18, snow);
+  for (const x of [-.75, 1.05, 2.85, 4.65]) {
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, 2.75, 12), trim);
+    column.position.set(x, 1.55, 4.88); column.castShadow = true; g.add(column);
+  }
+  box(g, [5.6, 2.35, .08], [2.0, 1.65, 3.52], darkGlass);
+  // 红色室外大台阶，逐级建模而不是一块斜板。
+  for (let i = 0; i < 12; i++) {
+    const step = box(g, [3.65, .17, .31], [4.02, .20 + i * .155, 7.12 - i * .285], stairMat, 'entrance-step');
+    step.receiveShadow = true;
+    if (i % 3 === 0) box(g, [3.62, .025, .06], [4.02, .295 + i * .155, 7.24 - i * .285], snow);
+  }
+  // 台阶两侧斜向扶手和实体侧墙。
+  for (const x of [2.08, 5.96]) {
+    const cheek = box(g, [.18, .26, 4.05], [x, 1.06, 5.55], wall); cheek.rotation.x = .49;
+    const rail = box(g, [.045, .045, 3.95], [x, 1.78, 5.5], railMat); rail.rotation.x = .49;
+    for (let i = 0; i < 5; i++) box(g, [.04, .82, .04], [x, .72 + i * .32, 7.0 - i * .73], railMat);
+  }
+  // 与长翼直接相连的配楼，属于同一栋组合建筑，不是独立第三栋楼。
+  const annex = box(g, [1.9, 7.6, 6.8], [-6.65, 3.92, 0], wall, 'connected-annex');
+  annex.castShadow = annex.receiveShadow = true;
+  for (const y of [1.3, 3.25, 5.3, 7.0]) box(g, [1.02, 1.15, .08], [-6.65, y, frontZ + .04], winMat);
+  box(g, [2.02, .22, 6.96], [-6.65, 7.79, 0], trim);
+  addSnowCap(g, 1.98, 6.92, -6.65, 7.95, 0, snow);
+  // 楼号放在挑檐正面；反向缩放抵消楼体镜像，避免文字反字。
+  const labelCanvas = document.createElement('canvas'); labelCanvas.width = 512; labelCanvas.height = 96;
+  const ctx = labelCanvas.getContext('2d'); ctx.clearRect(0, 0, 512, 96); ctx.fillStyle = '#4c5558';
+  ctx.font = '500 44px "Noto Sans SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(side < 0 ? '3 号教学楼' : '2 号教学楼', 256, 50);
+  const tex = new THREE.CanvasTexture(labelCanvas); tex.colorSpace = THREE.SRGBColorSpace;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(2.25, .42), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+  label.position.set(2.05, 3.18, 5.315); label.scale.x = -side; g.add(label);
+  return { group: g, windowMaterial: winMat };
+}
+
+function makeLamp(x, z, materials) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.055, .075, 3.5, 8), materials.metal);
+  pole.position.set(x, 1.85, z); g.add(pole);
+  box(g, [.68, .09, .22], [x + (x < 0 ? .27 : -.27), 3.56, z], materials.metal);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe3ae });
+  box(g, [.44, .055, .15], [x + (x < 0 ? .48 : -.48), 3.49, z], bulbMat);
+  const light = new THREE.PointLight(0xffd39a, 5.5, 7, 2); light.position.set(x, 3.35, z); g.add(light);
+  return { group: g, light };
+}
+
+function makeBareTree(x, z, scale, materials) {
+  const g = new THREE.Group(); const trunkMat = materials.trunk;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.09 * scale, .16 * scale, 2.4 * scale, 7), trunkMat);
+  trunk.position.y = 1.2 * scale; g.add(trunk);
+  for (let i = 0; i < 5; i++) {
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(.025 * scale, .055 * scale, 1.5 * scale, 6), trunkMat);
+    branch.position.set((i - 2) * .17 * scale, (2.05 + i * .13) * scale, 0);
+    branch.rotation.z = (i - 2) * .28; branch.rotation.x = rnd(-.4, .4); g.add(branch);
+  }
+  const crownSnow = new THREE.Mesh(new THREE.IcosahedronGeometry(.65 * scale, 1), materials.snowSoft);
+  crownSnow.scale.set(1, .25, .75); crownSnow.position.y = 2.85 * scale; g.add(crownSnow);
+  g.position.set(x, .12, z); return g;
+}
+
+function createPostcard(scene) {
+  const root = new THREE.Group(); root.name = 'winter-postcard'; scene.add(root);
+  const materials = {
+    wall: mat(0xcfd4d4, .58, .03), trim: mat(0xe3e5e2, .48, .04),
+    stone: mat(0xd7d9d5, .48, .04), stoneDark: mat(0x989e9d, .66),
+    metal: mat(0x242c31, .38, .7), darkGlass: mat(0x101d26, .18, .55),
+    glass: new THREE.MeshStandardMaterial({ color: 0x56717d, roughness: .22, metalness: .35, emissive: 0xd8c59d, emissiveIntensity: .22 }),
+    snow: mat(0xe8edf0, .94), snowSoft: mat(0xdde5e9, .95, 0, { transparent: true, opacity: .83 }),
+    trunk: mat(0x363738, .9),
+  };
+  // 细白边的矩形底座，像一张立在雪夜里的明信片。
+  const base = box(root, [45, .65, 33], [0, -.33, 0], materials.trim, 'postcard-base');
+  base.receiveShadow = true;
+  const groundMat = new THREE.MeshPhysicalMaterial({ color: 0x111a21, roughness: .48, metalness: .12, clearcoat: .24, clearcoatRoughness: .55 });
+  const ground = box(root, [44.2, .10, 32.2], [0, .035, 0], groundMat, 'wet-ground'); ground.receiveShadow = true;
+  // 双层白色封边。
+  box(root, [45.2, .10, .18], [0, .02, 16.52], materials.snow);
+  box(root, [45.2, .10, .18], [0, .02, -16.52], materials.snow);
+  box(root, [.18, .10, 33], [22.52, .02, 0], materials.snow);
+  box(root, [.18, .10, 33], [-22.52, .02, 0], materials.snow);
+
+  const gate = new THREE.Group(); gate.name = 'yit-gate'; gate.position.z = 3.2; root.add(gate);
+  const left = box(gate, [3.45, 8.1, 2.25], [-13.25, 4.15, 0], materials.stone, 'gate-left');
+  const right = box(gate, [3.45, 8.1, 2.25], [13.25, 4.15, 0], materials.stone, 'gate-right');
+  const beam = box(gate, [30, 2.55, 2.25], [0, 9.38, 0], materials.stone, 'gate-beam');
+  [left, right, beam].forEach(m => { m.castShadow = m.receiveShadow = true; });
+  addSnowCap(gate, 30.06, 2.3, 0, 10.71, 0, materials.snow);
+  addSnowCap(gate, 3.48, 2.3, -13.25, 8.23, 0, materials.snow);
+  addSnowCap(gate, 3.48, 2.3, 13.25, 8.23, 0, materials.snow);
+  // 竖向石材凹槽与柱脚分缝。
+  for (const side of [-1, 1]) {
+    for (const dx of [-.95, .95]) {
+      box(gate, [.045, 6.9, .035], [side * 13.25 + dx, 4.35, 1.145], materials.stoneDark);
+      box(gate, [.045, 6.9, .035], [side * 13.25 - dx, 4.35, -1.145], materials.stoneDark);
+    }
+    box(gate, [3.6, .38, 2.4], [side * 13.25, .3, 0], materials.stoneDark);
+    box(gate, [1.65, 2.25, .08], [side * 13.25, 1.45, 1.17], materials.darkGlass);
+    box(gate, [1.65, 2.25, .08], [side * 13.25, 1.45, -1.17], materials.darkGlass);
+  }
+  const plateMat = new THREE.MeshBasicMaterial({ map: makeNameTexture(), transparent: true, depthWrite: false, toneMapped: false });
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(18.2, 2.05), plateMat); plate.position.set(0, 9.48, 1.14); plate.name = 'school-name'; gate.add(plate);
+  const innerPlate = new THREE.Mesh(new THREE.PlaneGeometry(18.2, 2.05), plateMat); innerPlate.position.set(0, 9.48, -1.14); innerPlate.rotation.y = Math.PI; innerPlate.name = 'school-name-inner'; gate.add(innerPlate);
+  // 梁下灯槽与暖光，不用夸张的光柱遮挡校门。
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xffe2aa, toneMapped: false });
+  const strip = box(gate, [20.7, .065, .10], [0, 8.055, 1.0], stripMat);
+  const gateLights = [];
+  for (const x of [-10.5, 0, 10.5]) { const l = new THREE.PointLight(0xffd49b, 8, 10, 2); l.position.set(x, 7.7, 3.5); root.add(l); gateLights.push(l); }
+  // 低矮门卫室，避免抢占主体。
+  for (const side of [-1, 1]) {
+    box(root, [3.1, 2.6, 3.2], [side * 17.25, 1.4, 3.0], materials.stone);
+    box(root, [2.15, 1.35, .06], [side * 17.25, 1.55, 4.63], materials.darkGlass);
+    addSnowCap(root, 3.25, 3.35, side * 17.25, 2.77, 3, materials.snow);
+  }
+
+  const buildings = [makeOrdinaryTeachingBuilding(materials), makeTeachingBuilding(1, materials)];
+  buildings.forEach(b => root.add(b.group));
+  // 湿润地面的柔光倒影，用透明渐变模拟视频中克制的暖色反射。
+  const glowCanvas = document.createElement('canvas'); glowCanvas.width = 256; glowCanvas.height = 128;
+  const glowCtx = glowCanvas.getContext('2d'); const gradient = glowCtx.createRadialGradient(128, 64, 2, 128, 64, 120);
+  gradient.addColorStop(0, 'rgba(255,220,158,.5)'); gradient.addColorStop(.35, 'rgba(238,207,155,.18)'); gradient.addColorStop(1, 'rgba(220,200,170,0)');
+  glowCtx.fillStyle = gradient; glowCtx.fillRect(0, 0, 256, 128);
+  const glowTex = new THREE.CanvasTexture(glowCanvas); glowTex.colorSpace = THREE.SRGBColorSpace;
+  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  for (const [x, z, sx, sz] of [[0, 4.8, 18, 3.5], [-10, -.5, 3, 5], [10, -.5, 3, 5]]) {
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.set(x, .17, z); root.add(glow);
+  }
+  // 中央只留空旷广场，不放正后方主楼、湖面或雕像。
+  const plazaMat = new THREE.MeshPhysicalMaterial({ color: 0x1b252c, roughness: .72, metalness: .04, clearcoat: .06, clearcoatRoughness: .75 });
+  const plaza = box(root, [22.4, .025, 17.6], [0, .105, -6.5], plazaMat, 'open-square');
+  // 广场铺装细线，保持空旷而可读。
+  const seamMat = new THREE.MeshBasicMaterial({ color: 0x465058, transparent: true, opacity: .28 });
+  for (let z = -14; z < 2; z += 2.4) box(root, [22, .012, .022], [0, .125, z], seamMat);
+  for (const x of [-7.4, 0, 7.4]) box(root, [.022, .012, 17], [x, .125, -6.5], seamMat);
+
+  const lamps = [];
+  for (const [x, z] of [[-10, -1], [10, -1], [-10, -11], [10, -11]]) { const lamp = makeLamp(x, z, materials); root.add(lamp.group); lamps.push(lamp.light); }
+  // 入口防撞柱只分布在校门外侧，保留视频里的金色节奏点。
+  const bollardGeo = new THREE.CylinderGeometry(.095, .13, .68, 8); const bollardMat = materials.metal;
+  const capGeo = new THREE.CylinderGeometry(.105, .105, .12, 8); const capMat = new THREE.MeshStandardMaterial({ color: 0xd7ba6e, metalness: .65, roughness: .32, emissive: 0x7a5820, emissiveIntensity: .16 });
+  for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
+    const x = side * (3.8 + i * .86), z = 10.8 + Math.sin(i * .7) * .18;
+    const b = new THREE.Mesh(bollardGeo, bollardMat); b.position.set(x, .45, z); root.add(b);
+    const c = new THREE.Mesh(capGeo, capMat); c.position.set(x, .77, z); root.add(c);
+  }
+  // 两侧少量落叶树，中央视线完全打开。
+  for (const side of [-1, 1]) for (const z of [-13.2, -9.4, -5.6]) root.add(makeBareTree(side * 11.7, z, rnd(.75, 1), materials));
+
+  // 不规则残雪与湿地面反光，避免整张地底变成纯白。
+  const patchGeo = new THREE.CircleGeometry(1, 9);
+  for (let i = 0; i < 58; i++) {
+    const p = new THREE.Mesh(patchGeo, materials.snowSoft);
+    let x = rnd(-21.3, 21.3), z = rnd(-15.3, 15.3);
+    if (i < 30) x = (Math.random() < .5 ? -1 : 1) * rnd(18.7, 21.4);
+    p.position.set(x, .15 + i * .00005, z); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd(0, Math.PI);
+    p.scale.set(rnd(.12, .62), rnd(.08, .32), 1); root.add(p);
+  }
+  const puddleMat = new THREE.MeshPhysicalMaterial({ color: 0x5d7180, transparent: true, opacity: .17, roughness: .06, metalness: .55, depthWrite: false });
+  for (let i = 0; i < 16; i++) {
+    const p = new THREE.Mesh(patchGeo, puddleMat); p.position.set(rnd(-9, 9), .16, rnd(4.5, 14));
+    p.rotation.x = -Math.PI / 2; p.scale.set(rnd(.4, 1.5), rnd(.15, .5), 1); root.add(p);
+  }
+  // 两个微小行人提供尺度，不破坏空地。
+  const personMat = mat(0x1d252a, .8);
+  for (const [x, z] of [[-3.2, -7], [5.5, -10.5]]) {
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .55, 3, 6), personMat); body.position.set(x, .68, z); root.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), personMat); head.position.set(x, 1.15, z); root.add(head);
+  }
+  // 唯一书页的中央折痕；定制内容放在打开后的左侧页上。
+  box(root, [.055, .035, 32.0], [0, .17, 0], materials.stoneDark, 'book-crease');
+  const photoCanvas = document.createElement('canvas'); photoCanvas.width = 768; photoCanvas.height = 512;
+  const photoCtx = photoCanvas.getContext('2d');
+  photoCtx.fillStyle = '#d9dedd'; photoCtx.fillRect(0, 0, 768, 512);
+  photoCtx.strokeStyle = '#9aa7aa'; photoCtx.lineWidth = 3; photoCtx.strokeRect(24, 24, 720, 464);
+  photoCtx.fillStyle = '#607077'; photoCtx.textAlign = 'center'; photoCtx.font = '34px Georgia, serif'; photoCtx.fillText('YOUR WINTER MEMORY', 384, 242);
+  photoCtx.font = '24px "Noto Sans SC", sans-serif'; photoCtx.fillText('上传一张照片，放进这页冬天', 384, 292);
+  const photoTexture = new THREE.CanvasTexture(photoCanvas); photoTexture.colorSpace = THREE.SRGBColorSpace;
+  const blessingCanvas = document.createElement('canvas'); blessingCanvas.width = 1024; blessingCanvas.height = 256;
+  const blessingCtx = blessingCanvas.getContext('2d');
+  let blessing = '雪落之后，见字如面。';
+  function drawBlessing() {
+    blessingCtx.clearRect(0, 0, 1024, 256); blessingCtx.fillStyle = '#e8e5dc'; blessingCtx.fillRect(0, 0, 1024, 256);
+    blessingCtx.strokeStyle = '#a5aaa6'; blessingCtx.lineWidth = 3; blessingCtx.strokeRect(12, 12, 1000, 232);
+    blessingCtx.fillStyle = '#35474e'; blessingCtx.textAlign = 'center'; blessingCtx.textBaseline = 'middle';
+    blessingCtx.font = '48px "Noto Serif SC", serif'; blessingCtx.fillText(blessing, 512, 112, 900);
+    blessingCtx.font = '18px Georgia, serif'; blessingCtx.fillStyle = '#8d6e42'; blessingCtx.fillText('JOKER25 · YANTAI', 512, 198);
+  }
+  drawBlessing();
+
+  // 真实书壳：沿左侧长边打开，场景随后从平躺状态翻转竖起。
+  const coverCanvas = document.createElement('canvas'); coverCanvas.width = 1400; coverCanvas.height = 1000;
+  const coverCtx = coverCanvas.getContext('2d'); const coverTexture = new THREE.CanvasTexture(coverCanvas); coverTexture.colorSpace = THREE.SRGBColorSpace;
+  function drawCover() {
+    coverCtx.fillStyle = '#182a38'; coverCtx.fillRect(0, 0, 1400, 1000);
+    coverCtx.strokeStyle = '#b9a77c'; coverCtx.lineWidth = 3; coverCtx.strokeRect(46, 46, 1308, 908);
+    coverCtx.fillStyle = '#d8caa9'; coverCtx.textAlign = 'left'; coverCtx.textBaseline = 'alphabetic';
+    coverCtx.font = '25px Arial, sans-serif'; coverCtx.fillText('JOKER25', 86, 105);
+    coverCtx.fillStyle = '#f0eee6'; coverCtx.font = '62px Georgia, serif'; coverCtx.fillText('Snowfall at YIT', 84, 205);
+    coverCtx.fillStyle = '#b9c6cd'; coverCtx.font = '26px "Noto Serif SC", serif'; coverCtx.fillText('雪落', 90, 278);
+    coverCtx.fillStyle = '#f0eee6'; coverCtx.font = '92px "Noto Serif SC", serif'; coverCtx.fillText('烟台理工学院', 84, 392, 650);
+    coverCtx.fillStyle = '#8296a2'; coverCtx.font = '19px Georgia, serif'; coverCtx.fillText('A LITTLE WINTER · NO. 01 / 2026', 90, 455);
+    coverCtx.fillStyle = '#e7e4da'; coverCtx.fillRect(772, 142, 484, 362);
+    coverCtx.drawImage(photoCanvas, 788, 158, 452, 330);
+    coverCtx.fillStyle = '#d8caa9'; coverCtx.font = '34px "Noto Serif SC", serif'; coverCtx.fillText(blessing, 90, 760, 1130);
+    coverCtx.fillStyle = '#8296a2'; coverCtx.font = '20px Georgia, serif'; coverCtx.fillText('YANTAI INSTITUTE OF TECHNOLOGY', 90, 880);
+    coverTexture.needsUpdate = true;
+  }
+  drawCover();
+  const cover = new THREE.Group(); cover.name = 'book-cover'; cover.position.set(-22.6, .82, 0); root.add(cover);
+  const coverBoard = box(cover, [45.2, .58, 33.4], [22.6, 0, 0], mat(0x172733, .72), 'cover-board'); coverBoard.castShadow = true;
+  const coverTop = new THREE.Mesh(new THREE.PlaneGeometry(45, 33), new THREE.MeshBasicMaterial({ map: coverTexture, toneMapped: false }));
+  coverTop.rotation.set(-Math.PI / 2, 0, 0); coverTop.position.set(22.6, .302, 0); cover.add(coverTop);
+  // 左页完全打开后与水平面呈 45°；内页只承载照片与祝福语，没有背面。
+  cover.userData.openAngle = 45;
+  const innerCanvas = document.createElement('canvas'); innerCanvas.width = 1000; innerCanvas.height = 1400;
+  const innerCtx = innerCanvas.getContext('2d');
+  const innerTexture = new THREE.CanvasTexture(innerCanvas); innerTexture.colorSpace = THREE.SRGBColorSpace; innerTexture.anisotropy = 8;
+  function drawInnerPage() {
+    innerCtx.fillStyle = '#e8e4d9'; innerCtx.fillRect(0, 0, 1000, 1400);
+    innerCtx.strokeStyle = '#b6a67e'; innerCtx.lineWidth = 3; innerCtx.strokeRect(44, 44, 912, 1312);
+    innerCtx.fillStyle = '#8b744c'; innerCtx.textAlign = 'left'; innerCtx.textBaseline = 'alphabetic';
+    innerCtx.font = '23px Arial, sans-serif'; innerCtx.fillText('JOKER25', 82, 96);
+    innerCtx.textAlign = 'right'; innerCtx.font = '18px Georgia, serif'; innerCtx.fillText('A LITTLE WINTER · YANTAI', 915, 96);
+    innerCtx.fillStyle = '#f6f3eb'; innerCtx.fillRect(90, 148, 820, 566);
+    innerCtx.drawImage(photoCanvas, 108, 166, 784, 522);
+    innerCtx.drawImage(blessingCanvas, 60, 820, 880, 220);
+    innerCtx.fillStyle = '#8b744c'; innerCtx.textAlign = 'center'; innerCtx.font = '19px Georgia, serif';
+    innerCtx.fillText('YANTAI INSTITUTE OF TECHNOLOGY', 500, 1260);
+    innerTexture.needsUpdate = true;
+  }
+  drawInnerPage();
+  const innerPage = new THREE.Mesh(new THREE.PlaneGeometry(32.8, 44.8), new THREE.MeshBasicMaterial({ map: innerTexture, toneMapped: false }));
+  innerPage.rotation.set(Math.PI / 2, 0, -Math.PI / 2); innerPage.position.set(22.6, -.302, 0); innerPage.name = 'custom-first-page'; cover.add(innerPage);
+  function setPhoto(image) {
+    const scale = Math.max(768 / image.width, 512 / image.height), sw = 768 / scale, sh = 512 / scale;
+    photoCtx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, 768, 512);
+    photoTexture.needsUpdate = true; drawCover(); drawInnerPage();
+  }
+  function setBlessing(text) { blessing = text.trim() || '雪落之后，见字如面。'; drawBlessing(); drawCover(); drawInnerPage(); }
+  const popupObjects = root.children.filter(child => child !== cover && !(child.isMesh && child.position.y <= .17));
+  return { root, gate, buildings, gateLights, lamps, strip, ground, plaza, cover, popupObjects, innerPage, setPhoto, setBlessing };
+}
+
+
+import * as THREE from 'three';
+import { RoomEnvironment } from 'https://fastly.jsdelivr.net/npm/three@0.186.1/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'https://fastly.jsdelivr.net/npm/three@0.186.1/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://fastly.jsdelivr.net/npm/three@0.186.1/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://fastly.jsdelivr.net/npm/three@0.186.1/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'https://fastly.jsdelivr.net/npm/three@0.186.1/examples/jsm/postprocessing/OutputPass.js';
+
+const canvas = document.getElementById('gl');
+const mobile = matchMedia('(max-width:900px)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.35 : 1.7));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const nightColor = new THREE.Color(0x354554), dayColor = new THREE.Color(0xd5dfe3);
+scene.background = nightColor.clone(); scene.fog = new THREE.FogExp2(nightColor, .0038);
+const camera = new THREE.PerspectiveCamera(mobile ? 46 : 38, 1, .1, 300);
+const pmrem = new THREE.PMREMGenerator(renderer); const envScene = new RoomEnvironment();
+scene.environment = pmrem.fromScene(envScene, .06).texture; scene.environmentIntensity = .42; envScene.dispose(); pmrem.dispose();
+
+const hemi = new THREE.HemisphereLight(0xa9c6e2, 0x26323a, 1.4); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xe4ecf3, 2.1); key.position.set(-18, 32, 20); key.castShadow = true;
+key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); key.shadow.camera.left = -35; key.shadow.camera.right = 35;
+key.shadow.camera.top = 30; key.shadow.camera.bottom = -25; key.shadow.bias = -.0003; scene.add(key);
+const rim = new THREE.DirectionalLight(0x8eaac4, .85); rim.position.set(20, 15, -18); scene.add(rim);
+const model = createPostcard(scene);
+const snow = createSnow(scene, mobile);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .45, 1.05); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const state = { night: true, snow: .82, bookOpen: false, photoName: '', blessing: '雪落之后，见字如面。', auto: !matchMedia('(prefers-reduced-motion:reduce)').matches, theta: .42, phi: 1.13, distance: mobile ? 110 : 76 };
+const home = { theta: .42, phi: 1.13, distance: mobile ? 110 : 76 };
+let width = 1, height = 1, dragging = false, moved = false, lastX = 0, lastY = 0, pinch = 0;
+const pointers = new Map();
+function resize() {
+  const rect = canvas.getBoundingClientRect(); width = Math.max(1, rect.width); height = Math.max(1, rect.height);
+  renderer.setSize(width, height, false); composer.setSize(width, height);
+  camera.aspect = width / height; camera.fov = width < 700 ? 46 : 38;
+  if (width >= 900) camera.setViewOffset(width, height, -width * .075, 0, width, height); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas); resize();
+
+canvas.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId);
+  dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+  if (pointers.size === 2) { const p = [...pointers.values()]; pinch = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    const p = [...pointers.values()]; const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    state.distance = THREE.MathUtils.clamp(state.distance * (pinch / Math.max(d, 1)), 35, 150); pinch = d; return;
+  }
+  const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+  state.theta -= dx * .005; state.phi = THREE.MathUtils.clamp(state.phi - dy * .004, .72, 1.38);
+  lastX = e.clientX; lastY = e.clientY;
+});
+const endPointer = e => { pointers.delete(e.pointerId); dragging = pointers.size > 0; };
+canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', e => { e.preventDefault(); state.distance = THREE.MathUtils.clamp(state.distance + e.deltaY * .035, 35, 150); }, { passive: false });
+
+const modeBtn = document.getElementById('modeBtn'), modeLabel = document.getElementById('modeLabel');
+modeBtn.addEventListener('click', () => { state.night = !state.night; modeLabel.textContent = state.night ? '雪夜' : '雪日'; document.getElementById('postcard').classList.toggle('day', !state.night); });
+const snowRange = document.getElementById('snowRange'); snowRange.addEventListener('input', () => { state.snow = Number(snowRange.value); });
+const orbitBtn = document.getElementById('orbitBtn');
+function syncOrbit() { orbitBtn.setAttribute('aria-pressed', String(state.auto)); orbitBtn.querySelector('.switch').classList.toggle('on', state.auto); }
+orbitBtn.addEventListener('click', () => { state.auto = !state.auto; syncOrbit(); }); syncOrbit();
+document.getElementById('resetBtn').addEventListener('click', () => { Object.assign(state, home); state.auto = true; syncOrbit(); });
+
+const flipBtn = document.getElementById('flipBtn');
+function syncBookButton() {
+  flipBtn.innerHTML = state.bookOpen ? '合上立体书 <span>↙</span>' : '打开立体书 <span>↗</span>';
+  flipBtn.setAttribute('aria-pressed', String(state.bookOpen));
+  flipBtn.setAttribute('aria-label', state.bookOpen ? '合上立体书' : '打开立体书');
+}
+flipBtn.addEventListener('click', () => { state.bookOpen = !state.bookOpen; syncBookButton(); }); syncBookButton();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.bookOpen) { state.bookOpen = false; syncBookButton(); } });
+
+const blessingInput = document.getElementById('blessingInput');
+blessingInput.addEventListener('input', () => { state.blessing = blessingInput.value; model.setBlessing(blessingInput.value); });
+const photoInput = document.getElementById('photoInput');
+document.getElementById('photoBtn').addEventListener('click', () => photoInput.click());
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files?.[0]; if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file), image = new Image();
+  image.onload = () => { model.setPhoto(image); state.photoName = file.name; URL.revokeObjectURL(url); };
+  image.onerror = () => { URL.revokeObjectURL(url); photoInput.value = ''; };
+  image.src = url;
+});
+
+let nightMix = 1, bookProgress = 0; const clock = new THREE.Clock(); const target = new THREE.Vector3(2.5, 2.9, -.8);
+function render() {
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05), t = clock.elapsedTime;
+  nightMix = THREE.MathUtils.damp(nightMix, state.night ? 1 : 0, 2.2, dt);
+  scene.background.copy(dayColor).lerp(nightColor, nightMix); scene.fog.color.copy(scene.background);
+  scene.fog.density = THREE.MathUtils.lerp(.0025, .0042, nightMix);
+  renderer.toneMappingExposure = THREE.MathUtils.lerp(1.13, 1.02, nightMix);
+  hemi.intensity = THREE.MathUtils.lerp(2.15, 1.05, nightMix); key.intensity = THREE.MathUtils.lerp(2.5, 1.45, nightMix);
+  rim.intensity = THREE.MathUtils.lerp(.45, .95, nightMix); bloom.strength = THREE.MathUtils.lerp(.12, .30, nightMix);
+  for (const b of model.buildings) b.windowMaterial.emissiveIntensity = THREE.MathUtils.lerp(.05, .52, nightMix);
+  for (const l of [...model.gateLights, ...model.lamps]) l.intensity = THREE.MathUtils.lerp(.25, l.userData.baseIntensity || (l.userData.baseIntensity = l.intensity), nightMix);
+  bookProgress = THREE.MathUtils.damp(bookProgress, state.bookOpen ? 1 : 0, 3.2, Math.min(rawDt, .25));
+  const popProgress = THREE.MathUtils.smoothstep(bookProgress, .12, .92), folded = (1 - popProgress) * Math.PI / 2;
+  // 从合上的右侧封面转到左侧斜开页：135° 铰链旋转对应左页与水平面呈 45°。
+  model.cover.rotation.z = bookProgress * Math.PI * .75;
+  model.gate.rotation.x = folded;
+  for (const b of model.buildings) b.group.rotation.x = folded;
+  for (const object of model.popupObjects) object.visible = bookProgress > .055;
+  if (state.auto && !dragging) state.theta += dt * .16;
+  target.set(2.5 - bookProgress * 7.5, 2.9 + bookProgress * 4.5, -.8);
+  const viewDistance = state.distance + bookProgress * (mobile ? 24 : 18);
+  const sinPhi = Math.sin(state.phi);
+  camera.position.set(target.x + viewDistance * sinPhi * Math.sin(state.theta), target.y + viewDistance * Math.cos(state.phi), target.z + viewDistance * sinPhi * Math.cos(state.theta));
+  camera.lookAt(target); snow.update(t, state.snow, renderer.getPixelRatio()); composer.render(dt);
+  requestAnimationFrame(render);
+}
+
+window.__YIT_POSTCARD__ = { scene, camera, renderer, state, model, snow, reset: () => Object.assign(state, home) };
+renderer.compile(scene, camera); render();
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loader').classList.add('done')));
+
+</script>
+</body>
+</html>
